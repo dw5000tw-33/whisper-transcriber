@@ -8,7 +8,7 @@ A Windows desktop tool that transcribes local audio and video files, and can dow
 
 ## Quick Start for Windows
 
-1. Download the [latest main.zip](https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip) and extract it completely.
+1. Open the GitHub repository page, click **Code** → **Download ZIP**, then extract the downloaded ZIP completely.
 2. Double-click `app.py`. On the first launch, it creates a local `.venv`, installs the Python packages, checks for FFmpeg, and opens the panel.
 3. On later launches, double-click `app.py` again to open the panel directly.
 
