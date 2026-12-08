@@ -27,7 +27,7 @@
 
 ### 下載與啟動
 
-1. 點選網站的「下載 Windows ZIP」按鈕，或下載 [最新 main.zip](https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip)，並完整解壓縮。
+1. 開啟 GitHub 專案頁面，點右上方「Code」→「Download ZIP」（繁體中文介面可能顯示「Code」→「下載 ZIP」），下載後完整解壓縮。
 2. 在資料夾中雙擊 `app.py`。首次開啟會自動建立 `.venv`、安裝 Python 套件，並檢查 FFmpeg；完成後自動開啟面板。
 3. 之後再次雙擊 `app.py`，就會直接開啟面板，不必輸入 CMD 命令。
 
