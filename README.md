@@ -1,6 +1,6 @@
 # 🎙 Whisper 語音轉文字
 
-> **Windows 一鍵安裝已實機測試通過**：使用者回報安裝器一次完成安裝，並直接開啟 Whisper 面板。請至 [GitHub Release v1.0.0](https://github.com/dw5000tw-33/whisper-transcriber/releases/tag/v1.0.0) 下載安裝包。首次使用仍需網路下載 Python 套件與所選 Whisper 模型。
+> **簡化啟動方式**：目前 `main` 版可在電腦已安裝 Python 的前提下，解壓縮後直接雙擊 `app.py`；首次執行會自動建立專案環境、安裝套件並開啟面板。這次更新尚未完成 Windows 實機測試。若電腦沒有 Python，請先使用 ZIP 內的 `install_windows.cmd`。
 
 使用 OpenAI Whisper 在自己的 Windows 電腦上將音訊轉成文字，支援本機音檔與 YouTube 網址，並可輸出 UTF-8 的 `.txt` 檔。
 
@@ -17,56 +17,29 @@
 
 ![操作流程](./whisper_usage_flow.gif)
 
-## Windows 快速安裝
+## Windows 快速開啟
 
-### 安裝前準備
+### 下載與啟動
 
-- Windows 10 或 Windows 11
-- Python 3.10 至 3.14（安裝器會自動偵測；缺少時可透過 WinGet 安裝 Python 3.11）
-- WinGet（Windows Package Manager；缺少時安裝器會開啟官方安裝頁）
-- Node.js LTS（只有使用 YouTube 網址時需要，安裝時可選擇是否安裝）
+1. 下載 [main.zip](https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip) 並完整解壓縮。
+2. 在資料夾中雙擊 `app.py`。首次開啟會自動建立 `.venv`、安裝 Python 套件，並檢查 FFmpeg；完成後自動開啟面板。
+3. 之後再次雙擊 `app.py`，就會直接開啟面板，不必輸入 CMD 命令。
 
-### 安裝步驟
+**必要條件：**Windows 需要先安裝 Python 3.10–3.14，且 `.py` 檔案已關聯到 Python。若電腦沒有 Python，請先雙擊 `install_windows.cmd`；安裝完成後即可改用 `app.py` 開啟。首次安裝套件需要網路，可能需要幾分鐘。
 
-1. 前往 [GitHub Release v1.0.0](https://github.com/dw5000tw-33/whisper-transcriber/releases/tag/v1.0.0)，下載 Release 頁面中的 Windows ZIP 安裝包並解壓縮。
-2. 雙擊資料夾中的 `install_windows.cmd`。
-3. 安裝器會先檢查 Python 與 FFmpeg；已安裝的會略過，缺少的會透過 WinGet 安裝，再於同一次流程中重新檢查、建立 `.venv`、安裝 Python 套件並建立捷徑。YouTube 網址需要 Node.js，安裝時會詢問是否安裝。若電腦沒有 WinGet，安裝器會開啟官方下載頁；手動完成前置安裝後，再執行一次安裝器。
-4. 安裝完成後，雙擊桌面的 **Whisper Transcriber** 捷徑，或執行 `START_WHISPER.cmd` 開啟原有操作面板。
+若找不到 FFmpeg，`app.py` 會透過 WinGet 嘗試安裝。若電腦沒有 WinGet，請先安裝 [FFmpeg](https://www.gyan.dev/ffmpeg/builds/) 並將 `bin` 資料夾加入 PATH。
 
-安裝時需要網路下載 Python 套件，可能需要幾分鐘。若 Windows 顯示安全提示，請先確認檔案是從本專案下載後再執行。Windows 啟動批次檔採用 ASCII 內容；繁體中文介面文字則保留在 UTF-8 的程式與說明檔中。
+YouTube 網址功能需要 Node.js；若只轉錄本機音檔，可以略過。若要使用 YouTube，請安裝 [Node.js LTS](https://nodejs.org/)。
 
-### FFmpeg 設定
+### 備用安裝方式
 
-FFmpeg 是音訊解碼所需工具，一般情況下安裝器會透過 WinGet 安裝它；若沒有 WinGet，才需要手動安裝。請依照 [FFmpeg Windows builds](https://www.gyan.dev/ffmpeg/builds/) 下載並安裝，然後在新的 CMD 視窗輸入：
-
-```bat
-ffmpeg -version
-```
-
-若 CMD 顯示版本資訊，即可使用。若仍提示找不到指令，請確認 FFmpeg 的 `bin` 資料夾已加入 PATH，重新開啟 CMD 後再試。
-
-### YouTube 網址設定
-
-使用 YouTube 網址轉錄時，另外安裝 [Node.js LTS](https://nodejs.org/)，再於新的 CMD 視窗輸入：
-
-```bat
-node -v
-```
-
-若只處理電腦裡的音檔，可以略過 Node.js。
-
-## CMD 手動安裝方式
-
-如果不使用安裝器，可在專案資料夾空白處開啟 CMD，依序執行：
+若雙擊 `app.py` 沒有啟動，或電腦尚未安裝 Python，請雙擊 `install_windows.cmd`。它會檢查並安裝 Python、FFmpeg 與套件，完成後開啟面板。也可用 CMD 手動操作：
 
 ```bat
 py -3.11 -m venv .venv
-.venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe app.py
+.venv\Scripts\python.exe -m pip install --no-cache-dir -r requirements.txt
+.venv\Scripts\python.exe whisper_gui.py
 ```
-
-手動方式的第一行以 Python 3.11 建立環境；若要指定其他已安裝版本，將 `-3.11` 換成對應版本，例如 `-3.12`。手動方式也需要先安裝 FFmpeg；YouTube 網址另需 Node.js。
 
 ## 操作方式
 
@@ -79,13 +52,13 @@ py -3.11 -m venv .venv
 
 ## 常見問題
 
-### 安裝器視窗很快關閉，或顯示 Python 未找到
+### 雙擊 app.py 沒有反應，或顯示 Python 未找到
 
-請安裝 Python 3.10 至 3.14，安裝時勾選 **Add Python to PATH**，再重新執行 `install_windows.cmd`。也可以用 CMD 手動安裝。
+執行 `.py` 檔需要先有 Python。請先雙擊 `install_windows.cmd` 安裝所需環境，或安裝 Python 3.10 至 3.14 並確認 `.py` 檔案關聯到 Python。
 
 ### 安裝套件失敗
 
-確認網路正常、Python 版本是 3.10 至 3.14，再重新執行安裝器。安裝器會沿用已建立的 `.venv`，不會修改 `app.py`。
+確認網路正常、Python 版本是 3.10 至 3.14，再重新雙擊 `app.py`。套件會安裝在專案資料夾內的 `.venv`。
 
 ### 程式提示找不到 FFmpeg
 
@@ -101,10 +74,11 @@ py -3.11 -m venv .venv
 
 ## 專案檔案
 
-- `app.py`：原有 Whisper 桌面操作面板
+- `app.py`：一鍵啟動器，首次開啟時建立環境並啟動面板
+- `whisper_gui.py`：Whisper 桌面操作面板（繁體中文／English）
 - `install_windows.cmd`：Windows 依賴安裝與捷徑建立
 - `install_windows.ps1`：偵測與安裝 Python、FFmpeg，並完成環境設定
-- `START_WHISPER.cmd`：啟動原有操作面板
+- `START_WHISPER.cmd`：命令列備用啟動方式
 - `create_shortcut.ps1`：建立桌面與開始功能表捷徑
 - `requirements.txt`：Python 套件清單
 
