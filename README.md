@@ -1,5 +1,7 @@
 # 🎙 Whisper 語音轉文字
 
+**語言 / Language：繁體中文 | [English](README_EN.md)**
+
 > **Windows 實測成功**：解壓縮後雙擊 `app.py`，首次執行會建立專案環境、安裝套件，完成後自動開啟面板；之後再雙擊即可啟動。執行 `.py` 仍需要電腦已安裝 Python；若沒有 Python，請先雙擊 ZIP 內的 `install_windows.cmd`。
 
 使用 OpenAI Whisper 在自己的 Windows 電腦上將音訊轉成文字，支援本機音檔與 YouTube 網址，並可輸出 UTF-8 的 `.txt` 檔。
