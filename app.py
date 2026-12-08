@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -124,10 +125,37 @@ def _launch_gui() -> None:
         _run([str(VENV_PYTHON), "-m", "pip", "install", "--no-cache-dir", "-r", str(REQUIREMENTS)])
         if not _dependencies_ready():
             raise RuntimeError("套件安裝後仍無法載入。請查看上方錯誤訊息。 | Packages could not be loaded after installation. See the error above.")
-    pythonw = VENV_DIR / "Scripts" / "pythonw.exe" if os.name == "nt" else VENV_PYTHON
-    executable = str(pythonw if pythonw.exists() else VENV_PYTHON)
+
+    startup_log = BASE_DIR / "whisper_gui_startup.log"
+    try:
+        startup_log.unlink()
+    except FileNotFoundError:
+        pass
+
+    # Use python.exe without a visible console so early GUI startup errors can be logged.
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
     print("Setup complete. Opening the Whisper panel...", flush=True)
-    subprocess.Popen([executable, str(gui)], cwd=BASE_DIR)
+    with startup_log.open("w", encoding="utf-8", errors="replace") as log_file:
+        process = subprocess.Popen(
+            [str(VENV_PYTHON), str(gui)],
+            cwd=BASE_DIR,
+            stdout=log_file,
+            stderr=subprocess.STDOUT,
+            creationflags=creationflags,
+        )
+
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            exit_code = process.poll()
+            if exit_code is not None:
+                log_file.flush()
+                details = startup_log.read_text(encoding="utf-8", errors="replace").strip()
+                details = details[-5000:] if details else "(The panel closed without writing an error.)"
+                raise RuntimeError(
+                    f"面板啟動後立即關閉（退出碼 {exit_code}）。啟動記錄：{startup_log}\n\n{details}"
+                    f"\n\nThe panel closed during startup. See the startup log: {startup_log}"
+                )
+            time.sleep(0.25)
 
 
 if __name__ == "__main__":
