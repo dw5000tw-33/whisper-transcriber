@@ -1,3 +1,4 @@
 customtkinter
 openai-whisper
 yt-dlp
+Pillow
