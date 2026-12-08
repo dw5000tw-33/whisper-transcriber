@@ -94,7 +94,7 @@ def _ensure_ffmpeg() -> None:
 def _dependencies_ready() -> bool:
     if not VENV_PYTHON.exists():
         return False
-    result = subprocess.run([str(VENV_PYTHON), "-c", "import customtkinter, whisper, yt_dlp"], cwd=BASE_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    result = subprocess.run([str(VENV_PYTHON), "-c", "import customtkinter, whisper, yt_dlp; from PIL import Image"], cwd=BASE_DIR, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return result.returncode == 0
 
 
