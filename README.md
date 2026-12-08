@@ -1,6 +1,6 @@
 # 🎙 Whisper 語音轉文字
 
-> **簡化啟動方式**：目前 `main` 版可在電腦已安裝 Python 的前提下，解壓縮後直接雙擊 `app.py`；首次執行會自動建立專案環境、安裝套件並開啟面板。這次更新尚未完成 Windows 實機測試。若電腦沒有 Python，請先使用 ZIP 內的 `install_windows.cmd`。
+> **Windows 實測成功**：解壓縮後雙擊 `app.py`，首次執行會建立專案環境、安裝套件，完成後自動開啟面板；之後再雙擊即可啟動。執行 `.py` 仍需要電腦已安裝 Python；若沒有 Python，請先雙擊 ZIP 內的 `install_windows.cmd`。
 
 使用 OpenAI Whisper 在自己的 Windows 電腦上將音訊轉成文字，支援本機音檔與 YouTube 網址，並可輸出 UTF-8 的 `.txt` 檔。
 
@@ -17,15 +17,19 @@
 
 ![操作流程](./whisper_usage_flow.gif)
 
+![Whisper Transcriber 中英雙語面板](./assets/whisper-transcriber-panel.webp)
+
+首次執行時會下載 Python 套件，速度依網路而異；請保持安裝視窗開啟。套件安裝完成後，後續啟動會直接開啟面板。
+
 ## Windows 快速開啟
 
 ### 下載與啟動
 
-1. 下載 [main.zip](https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip) 並完整解壓縮。
+1. 點選網站的「下載 Windows ZIP」按鈕，或下載 [最新 main.zip](https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip)，並完整解壓縮。
 2. 在資料夾中雙擊 `app.py`。首次開啟會自動建立 `.venv`、安裝 Python 套件，並檢查 FFmpeg；完成後自動開啟面板。
 3. 之後再次雙擊 `app.py`，就會直接開啟面板，不必輸入 CMD 命令。
 
-**必要條件：**Windows 需要先安裝 Python 3.10–3.14，且 `.py` 檔案已關聯到 Python。若電腦沒有 Python，請先雙擊 `install_windows.cmd`；安裝完成後即可改用 `app.py` 開啟。首次安裝套件需要網路，可能需要幾分鐘。
+**必要條件：**Windows 需要先安裝 Python 3.10–3.14，且 `.py` 檔案已關聯到 Python。若電腦沒有 Python，請先雙擊 `install_windows.cmd`；安裝完成後即可改用 `app.py` 開啟。首次安裝套件需要網路；套件檔案較大時可能需要等待一段時間。安裝視窗有下載進度時請保持開啟。
 
 若找不到 FFmpeg，`app.py` 會透過 WinGet 嘗試安裝。若電腦沒有 WinGet，請先安裝 [FFmpeg](https://www.gyan.dev/ffmpeg/builds/) 並將 `bin` 資料夾加入 PATH。
 
@@ -76,6 +80,8 @@ py -3.11 -m venv .venv
 
 - `app.py`：一鍵啟動器，首次開啟時建立環境並啟動面板
 - `whisper_gui.py`：Whisper 桌面操作面板（繁體中文／English）
+- `assets/33works-logo.webp`：應用程式與網站 LOGO
+- `assets/whisper-transcriber-panel.webp`：實際面板畫面
 - `install_windows.cmd`：Windows 依賴安裝與捷徑建立
 - `install_windows.ps1`：偵測與安裝 Python、FFmpeg，並完成環境設定
 - `START_WHISPER.cmd`：命令列備用啟動方式

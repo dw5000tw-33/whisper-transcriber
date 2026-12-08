@@ -205,105 +205,27 @@
       color: rgba(255, 255, 255, 0.65);
     }
 
-    .phone-wrap {
+    .preview-wrap {
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
       position: relative;
     }
 
-    .phone {
-      width: min(360px, 86vw);
-      border-radius: 42px;
-      background: #101827;
-      padding: 14px;
+    .app-preview {
+      display: block;
+      width: min(660px, 100%);
+      height: auto;
+      border-radius: 22px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 35px 90px rgba(0, 0, 0, 0.48), 0 0 60px rgba(35, 213, 255, 0.18);
-      transform: rotate(4deg);
     }
 
-    .screen {
-      min-height: 610px;
-      border-radius: 32px;
-      background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%);
-      color: #0b1220;
-      padding: 26px 20px;
-      overflow: hidden;
-    }
-
-    .screen-title {
-      font-weight: 900;
-      font-size: 22px;
-      margin-bottom: 20px;
-    }
-
-    .step {
-      margin: 14px 0;
-    }
-
-    .step-label {
-      color: #3465ff;
-      font-weight: 900;
+    .preview-caption {
+      color: rgba(255, 255, 255, 0.66);
       font-size: 14px;
-      margin-bottom: 6px;
-    }
-
-    .input-box {
-      background: #ffffff;
-      border: 1px solid #dbe5f1;
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 8px 20px rgba(11, 18, 32, 0.06);
-    }
-
-    .chips {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .chip {
       text-align: center;
-      padding: 10px 8px;
-      border-radius: 12px;
-      background: #f4f7fb;
-      border: 1px solid #dbe5f1;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .chip.active {
-      color: #ffffff;
-      background: #3465ff;
-      border-color: #3465ff;
-    }
-
-    .convert-btn {
-      margin-top: 24px;
-      width: 100%;
-      border: 0;
-      border-radius: 18px;
-      background: linear-gradient(135deg, #27d9ff, #3465ff);
-      color: #ffffff;
-      font-size: 18px;
-      font-weight: 900;
-      padding: 16px;
-      box-shadow: 0 14px 28px rgba(52, 101, 255, 0.28);
-    }
-
-    .result-card {
-      margin-top: 18px;
-      padding: 16px;
-      border-radius: 18px;
-      background: #07111f;
-      color: #ffffff;
-    }
-
-    .result-card small {
-      color: #27d9ff;
-      font-weight: 900;
     }
 
     .section {
@@ -379,7 +301,7 @@
     <header>
       <a class="logo" href="#">
         <span class="logo-icon" style="padding:0;overflow:hidden;">
-          <img src="https://dw5000tw-33.github.io/fbauto/logo.png" alt="logo" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />
+          <img src="./assets/33works-logo.webp" alt="33 Works logo" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />
         </span>
         <span>Whisper Transcriber</span>
       </a>
@@ -396,7 +318,7 @@
           </p>
 
           <div class="cta-row">
-            <a class="btn btn-primary" href="https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip">下載 Windows ZIP（main.zip）</a>
+            <a class="btn btn-primary" href="https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip">下載 Windows ZIP | Download ZIP</a>
             <a class="btn btn-secondary" href="#how">查看使用方式</a>
           </div>
 
@@ -418,65 +340,19 @@
           </div>
         </div>
 
-        <div class="phone-wrap">
-          <div class="phone">
-            <div class="screen">
-              <div class="screen-title">語音轉文字工具</div>
-
-              <div class="step">
-                <div class="step-label">1 選擇音檔</div>
-                <div class="input-box">
-                  <span>錄音檔.m4a</span>
-                  <span>✅</span>
-                </div>
-              </div>
-
-              <div class="step">
-                <div class="step-label">2 選擇模型</div>
-                <div class="chips">
-                  <div class="chip">tiny</div>
-                  <div class="chip">base</div>
-                  <div class="chip active">small</div>
-                  <div class="chip">medium</div>
-                  <div class="chip">large</div>
-                  <div class="chip">auto</div>
-                </div>
-              </div>
-
-              <div class="step">
-                <div class="step-label">3 選擇語言</div>
-                <div class="input-box">
-                  <span>自動偵測</span>
-                  <span>⌄</span>
-                </div>
-              </div>
-
-              <div class="step">
-                <div class="step-label">4 輸出位置</div>
-                <div class="input-box">
-                  <span>C:/Users/Output</span>
-                  <span>📁</span>
-                </div>
-              </div>
-
-              <button class="convert-btn">開始轉檔</button>
-
-              <div class="result-card">
-                <small>完成</small>
-                <p>文字已輸出，可直接丟給 AI 做摘要、字幕、簡報或海報文案。</p>
-              </div>
-            </div>
-          </div>
+        <div class="preview-wrap">
+          <img class="app-preview" src="./assets/whisper-transcriber-panel.webp" alt="Whisper Transcriber desktop panel with Traditional Chinese and English interface" />
+          <p class="preview-caption">實際 Windows 面板畫面 | Actual Windows desktop panel</p>
         </div>
       </section>
 
       <section class="section" id="how">
         <h2>怎麼使用？</h2>
-        <p class="note">首次開啟 app.py 會自動建立 Python 套件環境並檢查 FFmpeg。執行 .py 需要先安裝 Python；若尚未安裝，請使用 ZIP 內的 install_windows.cmd。YouTube 網址需要 Node.js。詳細步驟請看 GitHub README。</p>
+        <p class="note">首次開啟 app.py 會準備套件並檢查 FFmpeg；需先安裝 Python。若電腦沒有 Python，請先使用 ZIP 內的 install_windows.cmd。YouTube 網址需要 Node.js。首次下載套件需保持視窗開啟，完成後可直接啟動。詳細步驟請看 GitHub README。</p>
         <div class="cards">
           <div class="card">
             <h3>1. 安裝並開啟</h3>
-            <p>解壓縮後雙擊 app.py。首次執行會準備環境並自動開啟面板；之後再次雙擊即可啟動。若電腦沒有 Python，先執行 install_windows.cmd。</p>
+            <p>解壓縮 ZIP 後雙擊 app.py。首次執行會建立環境、安裝套件並開啟面板；之後雙擊 app.py 即可啟動。若電腦沒有 Python，先執行 install_windows.cmd。</p>
           </div>
           <div class="card">
             <h3>2. 選擇音檔</h3>

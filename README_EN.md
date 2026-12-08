@@ -2,13 +2,15 @@
 
 A Windows desktop tool that transcribes local audio and video files, and can download audio from YouTube URLs. Transcription runs locally with OpenAI Whisper and exports UTF-8 `.txt` files.
 
+![Whisper Transcriber desktop panel](./assets/whisper-transcriber-panel.webp)
+
 ## Quick Start for Windows
 
 1. Download the [latest main.zip](https://github.com/dw5000tw-33/whisper-transcriber/archive/refs/heads/main.zip) and extract it completely.
 2. Double-click `app.py`. On the first launch, it creates a local `.venv`, installs the Python packages, checks for FFmpeg, and opens the panel.
 3. On later launches, double-click `app.py` again to open the panel directly.
 
-**Requirement:** Python 3.10–3.14 must already be installed, and Windows must be configured to run `.py` files with Python. If Python is not installed, double-click `install_windows.cmd` first. The first setup needs an Internet connection and can take several minutes.
+**Requirement:** Python 3.10–3.14 must already be installed, and Windows must be configured to run `.py` files with Python. If Python is not installed, double-click `install_windows.cmd` first. The first setup needs an Internet connection and may take a while because some packages are large. Keep the setup window open while downloads are progressing. Later launches open the panel directly without reinstalling packages.
 
 If FFmpeg is missing, the launcher tries to install it with WinGet. If WinGet is unavailable, install [FFmpeg](https://www.gyan.dev/ffmpeg/builds/) and add its `bin` folder to PATH. YouTube URL support also requires [Node.js LTS](https://nodejs.org/); local audio transcription does not.
 
@@ -32,6 +34,8 @@ The desktop interface includes Traditional Chinese and English labels.
 
 - `app.py`: one-click bootstrap launcher
 - `whisper_gui.py`: bilingual Whisper desktop panel
+- `assets/33works-logo.webp`: app and website logo
+- `assets/whisper-transcriber-panel.webp`: actual desktop panel screenshot
 - `requirements.txt`: Python dependencies
 - `install_windows.cmd`: fallback setup for computers without Python
 - `START_WHISPER.cmd`: command-line fallback launcher

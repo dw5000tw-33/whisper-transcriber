@@ -10,6 +10,7 @@ from tkinter.scrolledtext import ScrolledText
 
 import customtkinter as ctk
 import whisper
+from PIL import Image
 
 
 # ===== 色彩設定 =====
@@ -88,8 +89,23 @@ class WhisperGUI(ctk.CTk):
         header.grid(row=0, column=0, sticky="ew", padx=20, pady=(16, 8))
         header.grid_columnconfigure(1, weight=1)
 
+        logo_path = os.path.join(BASE_DIR, "assets", "33works-logo.webp")
+        self.logo_image = None
+        if os.path.isfile(logo_path):
+            try:
+                self.logo_image = ctk.CTkImage(light_image=Image.open(logo_path), size=(52, 52))
+                ctk.CTkLabel(header, text="", image=self.logo_image).grid(
+                    row=0, column=0, padx=(18, 0), pady=12, sticky="w"
+                )
+                title_column, nav_column = 1, 2
+            except Exception:
+                title_column, nav_column = 0, 1
+        else:
+            title_column, nav_column = 0, 1
+            header.grid_columnconfigure(0, weight=1)
+
         title_box = ctk.CTkFrame(header, fg_color="transparent")
-        title_box.grid(row=0, column=0, padx=18, pady=14, sticky="w")
+        title_box.grid(row=0, column=title_column, padx=((12, 18) if title_column == 1 else (18, 0)), pady=14, sticky="w")
 
         ctk.CTkLabel(
             title_box,
@@ -106,7 +122,7 @@ class WhisperGUI(ctk.CTk):
         ).pack(anchor="w", pady=(4, 0))
 
         nav = ctk.CTkFrame(header, fg_color="transparent")
-        nav.grid(row=0, column=1, padx=18, pady=14, sticky="e")
+        nav.grid(row=0, column=nav_column, padx=18, pady=14, sticky="e")
 
         ctk.CTkButton(
             nav,
