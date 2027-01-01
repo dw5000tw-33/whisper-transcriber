@@ -1,1 +1,393 @@
-<!DOCTYPE html>\n<html lang="zh-Hant">\n<head>\n  <meta charset="UTF-8" />\n  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <title>語音轉文字工具｜Whisper Transcriber</title>\n  <style>\n    * {\n      box-sizing: border-box;\n      margin: 0;\n      padding: 0;\n    }\n\n    body {\n      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Arial, sans-serif;\n      background: linear-gradient(180deg, #07111f 0%, #0b1d35 48%, #07111f 100%);\n      color: #ffffff;\n      line-height: 1.6;\n    }\n\n    a {\n      color: inherit;\n      text-decoration: none;\n    }\n\n    .page {\n      min-height: 100vh;\n      overflow: hidden;\n      position: relative;\n    }\n\n    .glow {\n      position: absolute;\n      width: 420px;\n      height: 420px;\n      border-radius: 50%;\n      background: rgba(0, 183, 255, 0.28);\n      filter: blur(90px);\n      top: -120px;\n      right: -120px;\n      pointer-events: none;\n    }\n\n    .glow-2 {\n      position: absolute;\n      width: 360px;\n      height: 360px;\n      border-radius: 50%;\n      background: rgba(43, 98, 255, 0.22);\n      filter: blur(90px);\n      bottom: 120px;\n      left: -140px;\n      pointer-events: none;\n    }\n\n    header {\n      width: min(1120px, calc(100% - 32px));\n      margin: 0 auto;\n      padding: 22px 0;\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      position: relative;\n      z-index: 2;\n    }\n\n    .logo {\n      display: flex;\n      align-items: center;\n      gap: 10px;\n      font-weight: 800;\n      letter-spacing: 0.5px;\n    }\n\n    .logo-icon {\n      width: 36px;\n      height: 36px;\n      border-radius: 12px;\n      display: grid;\n      place-items: center;\n      background: linear-gradient(135deg, #23d5ff, #3967ff);\n      box-shadow: 0 0 28px rgba(35, 213, 255, 0.45);\n    }\n\n    .nav-link {\n      padding: 10px 16px;\n      border: 1px solid rgba(255, 255, 255, 0.16);\n      border-radius: 999px;\n      color: rgba(255, 255, 255, 0.86);\n      font-size: 14px;\n      backdrop-filter: blur(8px);\n    }\n\n    main {\n      width: min(1120px, calc(100% - 32px));\n      margin: 0 auto;\n      position: relative;\n      z-index: 1;\n    }\n\n    .hero {\n      min-height: calc(100vh - 82px);\n      display: grid;\n      grid-template-columns: 1.05fr 0.95fr;\n      gap: 44px;\n      align-items: center;\n      padding: 36px 0 80px;\n    }\n\n    .badge {\n      display: inline-flex;\n      align-items: center;\n      gap: 8px;\n      color: #06111f;\n      background: #ffe23b;\n      border-radius: 999px;\n      padding: 8px 14px;\n      font-weight: 900;\n      transform: rotate(-2deg);\n      box-shadow: 0 10px 30px rgba(255, 226, 59, 0.22);\n      margin-bottom: 22px;\n    }\n\n    h1 {\n      font-size: clamp(42px, 7vw, 82px);\n      line-height: 0.98;\n      letter-spacing: -2.5px;\n      margin-bottom: 24px;\n    }\n\n    h1 span {\n      color: #27d9ff;\n      text-shadow: 0 0 30px rgba(39, 217, 255, 0.35);\n    }\n\n    .subtitle {\n      font-size: clamp(18px, 2.2vw, 23px);\n      color: rgba(255, 255, 255, 0.82);\n      max-width: 620px;\n      margin-bottom: 30px;\n    }\n\n    .cta-row {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 14px;\n      margin-bottom: 30px;\n    }\n\n    .btn {\n      display: inline-flex;\n      align-items: center;\n      justify-content: center;\n      gap: 10px;\n      min-height: 52px;\n      padding: 0 22px;\n      border-radius: 16px;\n      font-weight: 800;\n      transition: transform 0.2s ease, box-shadow 0.2s ease;\n    }\n\n    .btn:hover {\n      transform: translateY(-2px);\n    }\n\n    .btn-primary {\n      background: linear-gradient(135deg, #27d9ff, #3465ff);\n      box-shadow: 0 18px 36px rgba(39, 132, 255, 0.36);\n    }\n\n    .btn-secondary {\n      color: #ffffff;\n      background: rgba(255, 255, 255, 0.09);\n      border: 1px solid rgba(255, 255, 255, 0.14);\n    }\n\n    .note {\n      color: rgba(255, 255, 255, 0.64);\n      font-size: 14px;\n    }\n\n    .features {\n      display: grid;\n      grid-template-columns: repeat(3, 1fr);\n      gap: 14px;\n      margin-top: 28px;\n    }\n\n    .feature {\n      padding: 18px;\n      border-radius: 22px;\n      background: rgba(255, 255, 255, 0.075);\n      border: 1px solid rgba(255, 255, 255, 0.11);\n      backdrop-filter: blur(10px);\n    }\n\n    .feature strong {\n      display: block;\n      font-size: 18px;\n      margin-bottom: 4px;\n    }\n\n    .feature p {\n      font-size: 14px;\n      color: rgba(255, 255, 255, 0.65);\n    }\n\n    .preview-wrap {\n      display: flex;\n      flex-direction: column;\n      align-items: center;\n      gap: 12px;\n      position: relative;\n    }\n\n    .app-preview {\n      display: block;\n      width: min(660px, 100%);\n      height: auto;\n      border-radius: 22px;\n      border: 1px solid rgba(255, 255, 255, 0.22);\n      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.48), 0 0 60px rgba(35, 213, 255, 0.18);\n    }\n\n    .preview-caption {\n      color: rgba(255, 255, 255, 0.66);\n      font-size: 14px;\n      text-align: center;\n    }\n\n    .section {\n      padding: 70px 0;\n    }\n\n    .section h2 {\n      font-size: clamp(30px, 4vw, 48px);\n      margin-bottom: 18px;\n      letter-spacing: -1px;\n    }\n\n    .cards {\n      display: grid;\n      grid-template-columns: repeat(3, 1fr);\n      gap: 18px;\n      margin-top: 24px;\n    }\n\n    .card {\n      padding: 24px;\n      border-radius: 24px;\n      background: rgba(255, 255, 255, 0.075);\n      border: 1px solid rgba(255, 255, 255, 0.12);\n    }\n\n    .card h3 {\n      font-size: 22px;\n      margin-bottom: 8px;\n    }\n\n    .card p {\n      color: rgba(255, 255, 255, 0.68);\n      font-size: 15px;\n    }\n\n    footer {\n      width: min(1120px, calc(100% - 32px));\n      margin: 0 auto;\n      padding: 40px 0 60px;\n      color: rgba(255, 255, 255, 0.58);\n      font-size: 14px;\n      border-top: 1px solid rgba(255, 255, 255, 0.1);\n    }\n\n    @media (max-width: 860px) {\n      .hero {\n        grid-template-columns: 1fr;\n        gap: 34px;\n        padding-top: 24px;\n      }\n\n      .features,\n      .cards {\n        grid-template-columns: 1fr;\n      }\n\n      .phone {\n        transform: rotate(0deg);\n      }\n\n      .screen {\n        min-height: 560px;\n      }\n    }\n  </style>\n</head>\n<body>\n  <div class="page">\n    <div class="glow"></div>\n    <div class="glow-2"></div>\n\n    <header>\n      <a class="logo" href="#">\n        <span class="logo-icon" style="padding:0;overflow:hidden;">\n          <img src="./assets/33works-logo.webp" alt="33 Works logo" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />\n        </span>\n        <span>Whisper Transcriber</span>\n      </a>\n      <a class="nav-link" href="https://github.com/dw5000tw-33/whisper-transcriber" target="_blank" rel="noopener">GitHub 下載</a>\n    </header>\n\n    <main>\n      <section class="hero">\n        <div>\n          <div class="badge">免費使用・語音轉文字</div>\n          <h1>錄音秒變<br><span>文字</span></h1>\n          <p class="subtitle">\n            支援錄音檔與網路串流音檔，選好模型與語言後，一鍵轉成文字。會議紀錄、影片字幕、訪談整理、海報文案都能更快完成。\n          </p>\n\n          <div class="cta-row">\n            <a class="btn btn-primary" href="https://github.com/dw5000tw-33/whisper-transcriber/releases/tag/v1.0.0">正式舊版 v1.0.0 | Published release v1.0.0</a>\n            <a class="btn btn-secondary" href="#how">查看使用方式</a>\n          </div>\n\n          <p class="note">由珊珊整理製作，歡迎加入官方 Line 交流使用問題。</p>\n\n          <div class="features">\n            <div class="feature">\n              <strong>支援音檔</strong>\n              <p>本機錄音檔與影片音訊。</p>\n            </div>\n            <div class="feature">\n              <strong>多種模型</strong>\n              <p>tiny、base、small、medium、large。</p>\n            </div>\n            <div class="feature">\n              <strong>多語言</strong>\n              <p>支援中文、英文、日文、韓文與自動偵測。</p>\n            </div>\n          </div>\n        </div>\n\n        <div class="preview-wrap">\n          <p>v1.0.1-local 未發布候選：本機檔案模式。</p>\n\n        </div>\n      </section>\n\n      <section class="section" id="how">\n        <h2>怎麼使用？</h2>\n        <p class="note">首次開啟 app.py 會準備套件並檢查 FFmpeg；需先安裝 Python。若電腦沒有 Python，請先使用 ZIP 內的 install_windows.cmd。本候選版網址模式已停用。首次下載套件需保持視窗開啟，完成後可直接啟動。詳細步驟請看 GitHub README。</p>\n        <div class="cards">\n          <div class="card">\n            <h3>1. 安裝並開啟</h3>\n            <p>解壓縮 ZIP 後雙擊 app.py。首次執行會建立環境、安裝套件並開啟面板；之後雙擊 app.py 即可啟動。若電腦沒有 Python，先執行 install_windows.cmd。</p>\n          </div>\n          <div class="card">\n            <h3>2. 選擇音檔</h3>\n            <p>選擇本機音訊或影片，再設定不覆寫既有檔案的文字輸出位置。</p>\n          </div>\n          <div class="card">\n            <h3>3. 一鍵轉文字</h3>\n            <p>選擇模型與語言，按下開始轉錄，完成後即可儲存文字檔。</p>\n          </div>\n        </div>\n      </section>\n\n      <section class="section">\n        <h2>適合誰使用？</h2>\n        <div class="cards">\n          <div class="card">\n            <h3>做短影音</h3>\n            <p>快速把錄音變成字幕稿，剪片更省時間。</p>\n          </div>\n          <div class="card">\n            <h3>會議紀錄</h3>\n            <p>把會議錄音轉成文字，再交給 AI 摘要重點。</p>\n          </div>\n          <div class="card">\n            <h3>內容創作者</h3>\n            <p>訪談、教學、講稿、Podcast 都能更快整理。</p>\n          </div>\n        </div>\n      </section>\n    </main>\n\n    <footer>\n      <p>Whisper Transcriber｜免費語音轉文字工具</p>\n      <p>下載連結：https://github.com/dw5000tw-33/whisper-transcriber</p>\n    </footer>\n  </div>\n</body>\n</html>\n
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語音轉文字工具｜Whisper Transcriber</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Arial, sans-serif;
+      background: linear-gradient(180deg, #07111f 0%, #0b1d35 48%, #07111f 100%);
+      color: #ffffff;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .glow {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: rgba(0, 183, 255, 0.28);
+      filter: blur(90px);
+      top: -120px;
+      right: -120px;
+      pointer-events: none;
+    }
+
+    .glow-2 {
+      position: absolute;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(43, 98, 255, 0.22);
+      filter: blur(90px);
+      bottom: 120px;
+      left: -140px;
+      pointer-events: none;
+    }
+
+    header {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 22px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #23d5ff, #3967ff);
+      box-shadow: 0 0 28px rgba(35, 213, 255, 0.45);
+    }
+
+    .nav-link {
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero {
+      min-height: calc(100vh - 82px);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 44px;
+      align-items: center;
+      padding: 36px 0 80px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #06111f;
+      background: #ffe23b;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 900;
+      transform: rotate(-2deg);
+      box-shadow: 0 10px 30px rgba(255, 226, 59, 0.22);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: 0.98;
+      letter-spacing: -2.5px;
+      margin-bottom: 24px;
+    }
+
+    h1 span {
+      color: #27d9ff;
+      text-shadow: 0 0 30px rgba(39, 217, 255, 0.35);
+    }
+
+    .subtitle {
+      font-size: clamp(18px, 2.2vw, 23px);
+      color: rgba(255, 255, 255, 0.82);
+      max-width: 620px;
+      margin-bottom: 30px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 22px;
+      border-radius: 16px;
+      font-weight: 800;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #27d9ff, #3465ff);
+      box-shadow: 0 18px 36px rgba(39, 132, 255, 0.36);
+    }
+
+    .btn-secondary {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .note {
+      color: rgba(255, 255, 255, 0.64);
+      font-size: 14px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .feature {
+      padding: 18px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(10px);
+    }
+
+    .feature strong {
+      display: block;
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .feature p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .app-preview {
+      display: block;
+      width: min(660px, 100%);
+      height: auto;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.48), 0 0 60px rgba(35, 213, 255, 0.18);
+    }
+
+    .preview-caption {
+      color: rgba(255, 255, 255, 0.66);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .section {
+      padding: 70px 0;
+    }
+
+    .section h2 {
+      font-size: clamp(30px, 4vw, 48px);
+      margin-bottom: 18px;
+      letter-spacing: -1px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .card {
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .card h3 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 15px;
+    }
+
+    footer {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 40px 0 60px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 34px;
+        padding-top: 24px;
+      }
+
+      .features,
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        transform: rotate(0deg);
+      }
+
+      .screen {
+        min-height: 560px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="glow"></div>
+    <div class="glow-2"></div>
+
+    <header>
+      <a class="logo" href="#">
+        <span class="logo-icon" style="padding:0;overflow:hidden;">
+          <img src="./assets/33works-logo.webp" alt="33 Works logo" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" />
+        </span>
+        <span>Whisper Transcriber</span>
+      </a>
+      <a class="nav-link" href="https://github.com/dw5000tw-33/whisper-transcriber" target="_blank" rel="noopener">GitHub 下載</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="badge">免費使用・語音轉文字</div>
+          <h1>錄音秒變<br><span>文字</span></h1>
+          <p class="subtitle">
+            支援錄音檔與網路串流音檔，選好模型與語言後，一鍵轉成文字。會議紀錄、影片字幕、訪談整理、海報文案都能更快完成。
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/dw5000tw-33/whisper-transcriber/releases/tag/v1.0.0">正式舊版 v1.0.0 | Published release v1.0.0</a>
+            <a class="btn btn-secondary" href="#how">查看使用方式</a>
+          </div>
+
+          <p class="note">由珊珊整理製作，歡迎加入官方 Line 交流使用問題。</p>
+
+          <div class="features">
+            <div class="feature">
+              <strong>支援音檔</strong>
+              <p>本機錄音檔與影片音訊。</p>
+            </div>
+            <div class="feature">
+              <strong>多種模型</strong>
+              <p>tiny、base、small、medium、large。</p>
+            </div>
+            <div class="feature">
+              <strong>多語言</strong>
+              <p>支援中文、英文、日文、韓文與自動偵測。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-wrap">
+          <p>v1.0.1-local 未發布候選：本機檔案模式。</p>
+
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <h2>怎麼使用？</h2>
+        <p class="note">首次開啟 app.py 會準備套件並檢查 FFmpeg；需先安裝 Python。若電腦沒有 Python，請先使用 ZIP 內的 install_windows.cmd。本候選版網址模式已停用。首次下載套件需保持視窗開啟，完成後可直接啟動。詳細步驟請看 GitHub README。</p>
+        <div class="cards">
+          <div class="card">
+            <h3>1. 安裝並開啟</h3>
+            <p>解壓縮 ZIP 後雙擊 app.py。首次執行會建立環境、安裝套件並開啟面板；之後雙擊 app.py 即可啟動。若電腦沒有 Python，先執行 install_windows.cmd。</p>
+          </div>
+          <div class="card">
+            <h3>2. 選擇音檔</h3>
+            <p>選擇本機音訊或影片，再設定不覆寫既有檔案的文字輸出位置。</p>
+          </div>
+          <div class="card">
+            <h3>3. 一鍵轉文字</h3>
+            <p>選擇模型與語言，按下開始轉錄，完成後即可儲存文字檔。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>適合誰使用？</h2>
+        <div class="cards">
+          <div class="card">
+            <h3>做短影音</h3>
+            <p>快速把錄音變成字幕稿，剪片更省時間。</p>
+          </div>
+          <div class="card">
+            <h3>會議紀錄</h3>
+            <p>把會議錄音轉成文字，再交給 AI 摘要重點。</p>
+          </div>
+          <div class="card">
+            <h3>內容創作者</h3>
+            <p>訪談、教學、講稿、Podcast 都能更快整理。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Whisper Transcriber｜免費語音轉文字工具</p>
+      <p>下載連結：https://github.com/dw5000tw-33/whisper-transcriber</p>
+    </footer>
+  </div>
+</body>
+</html>
