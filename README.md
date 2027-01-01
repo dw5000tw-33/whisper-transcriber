@@ -6,7 +6,7 @@
 
 使用 OpenAI Whisper 在自己的 Windows 電腦上將音訊轉成文字，支援本機音訊與影片檔，並可輸出 UTF-8 的 `.txt` 檔。
 
-> **版本狀態：**目前公開 Release 為 v1.0.0。v1.0.1-local 為未發布候選包，包含指定輸出安全修正，網址模式已停用；請以 v1.0.0 Release 頁面為目前正式下載來源。
+> **版本狀態：**v1.0.1 正式版只支援本機音訊／影片，含輸出安全修正；網址模式暫停。舊版 v1.0.0 仍保留於 Releases，既有 MIT 權利不變。
 > 如果這個工具幫你把音訊轉成文字，歡迎按下 Star，讓其他需要本機轉錄的人更容易找到它。
 
 > 轉錄在你的電腦上執行。第一次使用所選 Whisper 模型時，程式會下載模型檔，請保持網路連線；模型檔大小依模型而異。
@@ -17,7 +17,7 @@
 - 可選擇 tiny、base、small、medium、large 模型及辨識語言
 - 即時顯示結果，並儲存或另存為文字檔
 
-本候選版的介面已移除網址及下載位置欄位；歷史展示素材不代表本候選版。
+本版介面已移除網址及下載位置欄位；歷史展示素材不代表本版。
 
 首次執行時會下載 Python 套件，速度依網路而異；請保持安裝視窗開啟。套件安裝完成後，後續啟動會直接開啟面板。
 
@@ -25,7 +25,7 @@
 
 ### 下載與啟動
 
-1. 開啟 GitHub 專案頁面，點右上方「Code」→「Download ZIP」（繁體中文介面可能顯示「Code」→「下載 ZIP」），下載後完整解壓縮。
+1. 前往 [v1.0.1 Release](https://github.com/dw5000tw-33/whisper-transcriber/releases/tag/v1.0.1)，下載 [Whisper-Transcriber-v1.0.1-Windows.zip](https://github.com/dw5000tw-33/whisper-transcriber/releases/download/v1.0.1/Whisper-Transcriber-v1.0.1-Windows.zip)，完整解壓縮。
 2. 在資料夾中雙擊 `app.py`。首次開啟會自動建立 `.venv`、安裝 Python 套件，並檢查 FFmpeg；完成後自動開啟面板。
 3. 之後再次雙擊 `app.py`，就會直接開啟面板，不必輸入 CMD 命令。
 
@@ -70,7 +70,7 @@ py -3.11 -m venv .venv
 
 ### 網址轉錄
 
-本候選版只支援本機影音；網址模式已停用。
+本版只支援本機影音；網址模式已停用。
 
 ### 第一次轉錄等待較久
 

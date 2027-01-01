@@ -43,7 +43,7 @@ class WhisperGUI(ctk.CTk):
         ctk.set_appearance_mode("light")
         ctk.set_default_color_theme("blue")
 
-        self.title("Whisper 語音轉文字 | Whisper Transcriber v1.0.1-local")
+        self.title("Whisper 語音轉文字 | Whisper Transcriber v1.0.1")
         self.geometry("1150x780")
         self.minsize(1050, 700)
 

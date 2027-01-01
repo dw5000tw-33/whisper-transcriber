@@ -4,14 +4,14 @@
 
 A Windows desktop tool that transcribes local audio and video files. Transcription runs locally with OpenAI Whisper and exports UTF-8 `.txt` files.
 
-> **Version status:** The public release is still v1.0.0. The unpublished v1.0.1-local candidate includes the designated output safety fixes and disables URL mode. Use the v1.0.0 Release page as the current official download.
+> **Version status:** v1.0.1 is the local audio/video-only release with designated output safety fixes; URL mode is paused. Historical v1.0.0 remains available, and existing MIT rights are unchanged.
 > If this tool helps you transcribe locally, please star the repository so others can discover it.
 
-The local-only candidate removes the URL and download-folder fields; historical screenshots do not represent the candidate.
+This local-only release removes the URL and download-folder fields; historical screenshots do not represent this release.
 
 ## Quick Start for Windows
 
-1. Open the GitHub repository page, click **Code** → **Download ZIP**, then extract the downloaded ZIP completely.
+1. Open the [v1.0.1 Release](https://github.com/dw5000tw-33/whisper-transcriber/releases/tag/v1.0.1) and download [Whisper-Transcriber-v1.0.1-Windows.zip](https://github.com/dw5000tw-33/whisper-transcriber/releases/download/v1.0.1/Whisper-Transcriber-v1.0.1-Windows.zip). Extract the downloaded ZIP completely.
 2. Double-click `app.py`. On the first launch, it creates a local `.venv`, installs the Python packages, checks for FFmpeg, and opens the panel.
 3. On later launches, double-click `app.py` again to open the panel directly.
 
@@ -33,7 +33,7 @@ The desktop interface includes Traditional Chinese and English labels.
 - **Double-clicking `app.py` does nothing:** confirm Python is installed and `.py` files are associated with Python. Otherwise, run `install_windows.cmd`.
 - **Package installation fails:** check the Internet connection and retry `app.py`. Packages are installed into the project-local `.venv` using `--no-cache-dir`.
 - **FFmpeg is not found:** install FFmpeg and add its `bin` directory to PATH, or use WinGet.
-- **URL input:** URL mode is disabled in this candidate.
+- **URL input:** URL mode is disabled in this release.
 
 ## Files
 
