@@ -4,7 +4,7 @@
 
 > **Windows 實測成功**：解壓縮後雙擊 `app.py`，首次執行會建立專案環境、安裝套件，完成後自動開啟面板；之後再雙擊即可啟動。執行 `.py` 仍需要電腦已安裝 Python；若沒有 Python，請先雙擊 ZIP 內的 `install_windows.cmd`。
 
-使用 OpenAI Whisper 在自己的 Windows 電腦上將音訊轉成文字，支援本機音檔與 YouTube 網址，並可輸出 UTF-8 的 `.txt` 檔。
+使用 OpenAI Whisper 在自己的 Windows 電腦上將音訊轉成文字，支援本機音檔與 YouTube 網址，並可輸出 UTF-8 的 `.txt` 檔。\n\n> **版本狀態：**目前公開 Release 為 v1.0.0。v1.0.1-rc1 候選包已合入指定下載與輸出安全修正，尚未發布；請以 v1.0.0 Release 頁面為目前正式下載來源。
 
 > 轉錄在你的電腦上執行。第一次使用所選 Whisper 模型時，程式會下載模型檔，請保持網路連線；模型檔大小依模型而異。
 
