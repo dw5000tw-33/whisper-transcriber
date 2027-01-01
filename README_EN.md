@@ -4,7 +4,7 @@
 
 A Windows desktop tool that transcribes local audio and video files, and can download audio from YouTube URLs. Transcription runs locally with OpenAI Whisper and exports UTF-8 `.txt` files.
 
-> **Version status:** The public release is still v1.0.0. A v1.0.1-rc1 candidate includes the designated download and output safety fixes, but has not been published. Use the v1.0.0 Release page as the current official download.
+> **Version status:** The public release is still v1.0.0. A v1.0.1-rc1 candidate includes the designated download and output safety fixes, but has not been published. Use the v1.0.0 Release page as the current official download.\n> If this tool helps you transcribe locally, please star the repository so others can discover it.
 
 ![Whisper Transcriber desktop panel](./assets/whisper-transcriber-panel.webp)
 
