@@ -2,8 +2,10 @@ import os
 import sys
 import shutil
 import threading
-import tempfile
 import webbrowser
+from pathlib import Path
+
+from safe_io import is_url, validate_new_output, atomic_save_text
 import tkinter as tk
 from tkinter import filedialog, messagebox
 from tkinter.scrolledtext import ScrolledText
@@ -32,7 +34,6 @@ else:
 
 # ===== GitHub 公開版：使用系統 PATH =====
 FFMPEG_BIN = "ffmpeg"
-NODE_PATH = "node"
 
 
 class WhisperGUI(ctk.CTk):
@@ -42,18 +43,18 @@ class WhisperGUI(ctk.CTk):
         ctk.set_appearance_mode("light")
         ctk.set_default_color_theme("blue")
 
-        self.title("Whisper 語音轉文字 | Whisper Transcriber")
+        self.title("Whisper 語音轉文字 | Whisper Transcriber v1.0.1-local")
         self.geometry("1150x780")
         self.minsize(1050, 700)
 
         self.model = None
         self.is_running = False
+        self._result_source = None
         self.loading_job = None
         self.loading_index = 0
 
         self.audio_path = tk.StringVar()
         self.output_path = tk.StringVar()
-        self.download_dir = tk.StringVar()
 
         self.model_name = tk.StringVar()
         self.language = tk.StringVar()
@@ -116,7 +117,7 @@ class WhisperGUI(ctk.CTk):
 
         ctk.CTkLabel(
             title_box,
-            text="音檔 / YouTube 語音轉文字 | Audio / YouTube to Text",
+            text="本機音訊轉文字 | Local Audio to Text",
             font=("Microsoft JhengHei", 13),
             text_color=TEXT_GRAY,
         ).pack(anchor="w", pady=(4, 0))
@@ -154,9 +155,8 @@ class WhisperGUI(ctk.CTk):
         main.grid_columnconfigure(0, weight=1)
         main.grid_rowconfigure(6, weight=1)
 
-        self.add_input_row(main, 0, "1. 音檔 / 網址 | Audio / URL", self.audio_path, "選擇 | Browse", self.choose_audio)
+        self.add_input_row(main, 0, "1. 本機音訊 / 影片 | Local Audio / Video", self.audio_path, "選擇 | Browse", self.choose_audio)
         self.add_input_row(main, 1, "2. 輸出文字檔 | Output Text File", self.output_path, "選擇 | Browse", self.choose_output)
-        self.add_input_row(main, 2, "3. 音訊下載位置 | Audio Download Folder", self.download_dir, "選擇 | Browse", self.choose_download_dir)
 
         # ===== 轉錄設定 =====
         setting = ctk.CTkFrame(main, fg_color="white", corner_radius=12, border_width=1, border_color=BORDER_GRAY)
@@ -373,8 +373,6 @@ class WhisperGUI(ctk.CTk):
             if not self.output_path.get():
                 base = os.path.splitext(os.path.basename(path))[0] + ".txt"
                 self.output_path.set(os.path.join(os.path.dirname(path), base))
-            if not self.download_dir.get():
-                self.download_dir.set(os.path.dirname(path))
 
     def choose_output(self):
         path = filedialog.asksaveasfilename(
@@ -384,19 +382,15 @@ class WhisperGUI(ctk.CTk):
         )
         if path:
             self.output_path.set(path)
-            if not self.download_dir.get():
-                self.download_dir.set(os.path.dirname(path))
-
-    def choose_download_dir(self):
-        path = filedialog.askdirectory(title="選擇音訊下載位置 | Choose Audio Download Folder")
-        if path:
-            self.download_dir.set(path)
 
     def clear_text(self):
         self.text_box.delete("1.0", tk.END)
         self.set_status("狀態：已清空結果 | Status: Results cleared", 0)
 
     def save_text_from_box(self):
+        if self.is_running:
+            messagebox.showwarning("提醒 | Notice", "轉錄中不能儲存。 | Wait until transcription finishes.")
+            return
         text = self.text_box.get("1.0", tk.END).strip()
         if not text:
             messagebox.showwarning("提醒 | Notice", "目前沒有可儲存的文字。 | There is no text to save.")
@@ -407,13 +401,18 @@ class WhisperGUI(ctk.CTk):
             path = filedialog.asksaveasfilename(defaultextension=".txt")
             if not path:
                 return
-            self.output_path.set(path)
 
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(text)
-
-        self.set_status(f"狀態：已儲存 {path} | Status: Saved to {path}", 1)
-        messagebox.showinfo("完成 | Complete", f"已儲存：\n{path} | Saved to:\n{path}")
+        # Never overwrite any existing file; choosing another path is mandatory.
+        # Protect the source of the displayed result as well as the current input.
+        sources = [self._result_source, self.audio_path.get().strip()]
+        try:
+            saved = atomic_save_text(path, text, sources)
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("錯誤 | Error", str(exc))
+            return
+        self.output_path.set(str(saved))
+        self.set_status(f"狀態：已儲存 {saved} | Status: Saved to {saved}", 1)
+        messagebox.showinfo("完成 | Complete", f"已儲存：\n{saved} | Saved to:\n{saved}")
 
     def set_status(self, msg, progress=None):
         def update():
@@ -463,8 +462,7 @@ class WhisperGUI(ctk.CTk):
         self.loading_label.configure(text="●", text_color="#10B981")
 
     # ================= Whisper 功能 =================
-    def load_model_if_needed(self):
-        selected = self.model_name.get()
+    def load_model_if_needed(self, selected):
         wanted = self.model_map.get(selected, "small")
 
         if self.model is None or getattr(self, "_loaded_model_name", None) != wanted:
@@ -481,16 +479,30 @@ class WhisperGUI(ctk.CTk):
         output = self.output_path.get().strip()
 
         if not audio:
-            messagebox.showwarning("提醒 | Notice", "請先選擇音檔或貼上網址。 | Select an audio file or paste a URL first.")
+            messagebox.showwarning("提醒 | Notice", "請先選擇本機音訊或影片。 | Select a local audio or video file first.")
             return
 
-        if not audio.startswith("http") and not os.path.exists(audio):
+        if is_url(audio):
+            messagebox.showerror("錯誤 | Error", "本版本僅支援本機檔案，網址轉錄已停用。 | Local files only; URL transcription is disabled.")
+            return
+        if not Path(audio).is_file():
             messagebox.showerror("錯誤 | Error", "找不到音檔路徑。 | The audio file path was not found.")
             return
 
         if not output:
             messagebox.showwarning("提醒 | Notice", "請先選擇輸出文字檔位置。 | Choose an output text file path first.")
             return
+
+        try:
+            output = str(validate_new_output(output, [audio]))
+            audio = str(Path(audio).resolve(strict=True))
+        except (OSError, ValueError) as exc:
+            messagebox.showerror("錯誤 | Error", str(exc))
+            return
+
+        # Freeze selections before starting the worker; UI edits cannot retarget it.
+        model = self.model_name.get()
+        language = self.language.get().strip()
 
         ffmpeg_path = shutil.which(FFMPEG_BIN)
         if not ffmpeg_path:
@@ -502,16 +514,6 @@ class WhisperGUI(ctk.CTk):
 
         self.ffmpeg_path = ffmpeg_path
 
-        if audio.startswith("http"):
-            node_path = shutil.which(NODE_PATH)
-            if not node_path:
-                messagebox.showerror(
-                    "缺少 Node.js | Node.js Not Found",
-                    "找不到 Node.js。\n\n請安裝 Node.js，並確認命令列可執行：\nnode -v\n\nNode.js was not found. Install Node.js and confirm this command works:\nnode -v"
-                )
-                return
-            self.node_path = node_path
-
         self.is_running = True
         self.start_btn.configure(state="disabled", text="轉錄中... | Transcribing...")
         self.progress_bar.set(0.05)
@@ -519,72 +521,7 @@ class WhisperGUI(ctk.CTk):
         self.set_status("狀態：開始處理... | Status: Starting...", 0.08)
         self.start_loading()
 
-        threading.Thread(target=self._transcribe_worker, daemon=True).start()
-
-    def _download_if_url(self, audio):
-        if not audio.startswith("http"):
-            return audio
-
-        self.set_status("狀態：下載音訊中... | Status: Downloading audio...", 0.18)
-
-        import yt_dlp
-
-        download_dir = self.download_dir.get().strip()
-        if not download_dir:
-            download_dir = os.path.dirname(self.output_path.get().strip()) or tempfile.gettempdir()
-
-        os.makedirs(download_dir, exist_ok=True)
-
-        output_template = os.path.join(download_dir, "audio.%(ext)s")
-
-        ydl_opts = {
-            "format": "bestaudio/best",
-            "outtmpl": output_template,
-            "noplaylist": True,
-            "continuedl": True,
-            "quiet": False,
-            "ffmpeg_location": self.ffmpeg_path,
-            "js_runtimes": {
-                "node": {
-                    "path": self.node_path
-                }
-            },
-            "postprocessors": [
-                {
-                    "key": "FFmpegExtractAudio",
-                    "preferredcodec": "m4a",
-                    "preferredquality": "192",
-                }
-            ],
-        }
-
-        try:
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                info = ydl.extract_info(audio, download=True)
-                before_convert = ydl.prepare_filename(info)
-
-            final_audio = os.path.splitext(before_convert)[0] + ".m4a"
-
-            if os.path.exists(final_audio):
-                self.set_status("狀態：音訊下載完成 | Status: Audio downloaded", 0.28)
-                return final_audio
-
-            raise Exception(f"下載後找不到音檔：{final_audio} | Downloaded audio file not found: {final_audio}")
-
-        except Exception as download_error:
-            possible_files = []
-            for filename in os.listdir(download_dir):
-                if filename.startswith("audio") and filename.lower().endswith(
-                    (".m4a", ".mp3", ".webm", ".opus", ".wav")
-                ):
-                    possible_files.append(os.path.join(download_dir, filename))
-
-            if possible_files:
-                fallback = max(possible_files, key=os.path.getsize)
-                self.set_status(f"狀態：下載不完整，嘗試分析已下載片段 | Status: Download incomplete; trying available audio", 0.25)
-                return fallback
-
-            raise Exception(f"下載失敗，沒有可分析音檔。\n\n原因：{download_error} | Download failed; no audio is available to transcribe.\n\nReason: {download_error}")
+        threading.Thread(target=self._transcribe_worker, args=(audio, output, model, language), daemon=True).start()
 
     def _format_segments_live(self, result):
         lines = []
@@ -616,16 +553,18 @@ class WhisperGUI(ctk.CTk):
 
         return "\n".join(lines).strip()
 
-    def _transcribe_worker(self):
+    def _transcribe_worker(self, audio, output, model, lang_selected):
         try:
-            audio = self.audio_path.get().strip()
-            output = self.output_path.get().strip()
+            # Recheck at worker entry and again at commit (atomic_save_text).
+            validate_new_output(output, [audio])
+            if is_url(audio):
+                raise ValueError("本版本僅支援本機檔案。 | Local files only.")
+            audio = str(Path(audio).resolve(strict=True))
+            validate_new_output(output, [audio])
+            self._result_source = audio
 
-            audio = self._download_if_url(audio)
+            self.load_model_if_needed(model)
 
-            self.load_model_if_needed()
-
-            lang_selected = self.language.get().strip()
             lang = self.lang_map.get(lang_selected, "auto")
 
             kwargs = {}
@@ -647,8 +586,7 @@ class WhisperGUI(ctk.CTk):
 
             self.set_status("狀態：儲存文字檔中... | Status: Saving text file...", 0.93)
 
-            with open(output, "w", encoding="utf-8") as f:
-                f.write(text)
+            output = str(atomic_save_text(output, text, [audio]))
 
             self.set_status(f"狀態：完成，已輸出：{output} | Status: Complete. Saved to: {output}", 1)
             self.after(0, lambda: messagebox.showinfo("完成 | Complete", f"轉錄完成\n已儲存到：\n{output} | Transcription complete\nSaved to:\n{output}"))

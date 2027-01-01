@@ -111,22 +111,6 @@ try {
         }
     }
 
-    $node = Get-Command node.exe -ErrorAction SilentlyContinue
-    if (-not $node) {
-        $answer = Read-Host "Install Node.js LTS for YouTube URL support? Enter Y to install, or press Enter to skip"
-        if ($answer -match "^(Y|YES)$") {
-            try {
-                Install-WingetPackage "OpenJS.NodeJS.LTS"
-                if (-not (Get-Command node.exe -ErrorAction SilentlyContinue)) {
-                    Write-Host "Node.js was installed. Open a new terminal later if YouTube support is not detected."
-                }
-            } catch {
-                Start-Process "https://nodejs.org/"
-                Write-Host "Node.js setup was skipped. You can install it later for YouTube URL support."
-            }
-        }
-    }
-
     $venvPython = Join-Path $ProjectPath ".venv\Scripts\python.exe"
     if (-not (Test-Path -LiteralPath $venvPython)) {
         Write-Host "Creating the project virtual environment..."
